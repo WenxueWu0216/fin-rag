@@ -2,7 +2,7 @@ pandas
 rank-bm25
 numpy
 sentence-transformers
-anthropic
+anthropic>=1.17,<2  # 2.x sends API version 2026-10-21, which rejects temperature; see README TODO
 python-dotenv
 fastapi
 uvicorn
