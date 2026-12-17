@@ -1,0 +1,6 @@
+# command:  python -m finpilot.eval.evaluate rerank
+# commit: db36ff6  date: 2026-12-17T22:18:33Z  host: 4 CPU cores, no GPU
+mode: rerank
+Hit@5: 1.000
+MRR@5: 0.998
+avg latency: 1195.4 ms/query

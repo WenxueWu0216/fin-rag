@@ -1,0 +1,6 @@
+# command:  python -m finpilot.eval.evaluate bm25
+# commit: db36ff6  date: 2026-12-17T22:17:32Z  host: 4 CPU cores, no GPU
+mode: bm25
+Hit@5: 0.985
+MRR@5: 0.969
+avg latency: 33.6 ms/query

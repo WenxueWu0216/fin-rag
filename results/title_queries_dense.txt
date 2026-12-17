@@ -1,0 +1,6 @@
+# command:  python -m finpilot.eval.evaluate dense
+# commit: db36ff6  date: 2026-12-17T22:17:40Z  host: 4 CPU cores, no GPU
+mode: dense
+Hit@5: 0.995
+MRR@5: 0.967
+avg latency: 119.9 ms/query

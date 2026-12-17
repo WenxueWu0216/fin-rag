@@ -1,0 +1,6 @@
+# command:  python -m finpilot.eval.evaluate hybrid
+# commit: db36ff6  date: 2026-12-17T22:18:10Z  host: 4 CPU cores, no GPU
+mode: hybrid
+Hit@5: 0.995
+MRR@5: 0.986
+avg latency: 75.3 ms/query

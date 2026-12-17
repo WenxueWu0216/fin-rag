@@ -1,0 +1,9 @@
+# Why hybrid/rerank Recall differ by 5 points between ef_search=100 and 400 (results/retrieval_recall_v1*.txt)
+# commit: db36ff6  date: 2026-12-17T22:28:49Z
+# Per-question gold rank (q, dense_pg rank in top-50, hybrid rank in top-30, rerank rank in top-10); only differing rows shown:
+ef100: 5 50 5 1
+ef400: 5 None None None
+# Question 5 (gold 1781_4): exact numpy dense rank = 51, BM25 rank = 15.
+# Hybrid takes the top-50 from each retriever. At ef_search=100 the approximate search happened to return the gold
+# chunk as its 50th result, so RRF counted both lists and it rose to hybrid rank 5 / rerank rank 1.
+# At ef_search=400 (matches exact search on all 25 questions) it is rank 51 and falls out. One question = 5 points on 20.
