@@ -148,7 +148,7 @@ python -m finpilot.eval.evaluate rerank      # Hit@5 / MRR@5 / latency on title 
 HNSW_EF_SEARCH=100 python -m finpilot.eval.ann_check
 
 # 5. Answer eval (calls the Claude API)
-export ANTHROPIC_API_KEY=...
+ant auth login   # or: export ANTHROPIC_API_KEY=...
 python -m finpilot.eval.rag
 
 # 6. API
