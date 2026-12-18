@@ -1,0 +1,7 @@
+# command: FINPILOT_DATA_DIR=data/noheaders DATABASE_URL=.../finpilot_noheaders python -m finpilot.eval.retrieval_q   (corpus built with build_corpus --no-headers)
+# commit: 7a59f48  date: 2026-12-17T22:39:18Z  host: 4 CPU cores, no GPU
+bm25    Recall@5: 55%   Recall@10: 65%
+dense   Recall@5: 50%   Recall@10: 55%
+hybrid  Recall@5: 60%   Recall@10: 70%
+rerank  Recall@5: 65%   Recall@10: 70%
+dense_pg Recall@5: 50%   Recall@10: 55%

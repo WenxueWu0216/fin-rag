@@ -1,0 +1,7 @@
+# command: HNSW_EF_SEARCH=400 python -m finpilot.eval.retrieval_q
+# commit: db36ff6  date: 2026-12-17T22:23:19Z  host: 4 CPU cores, no GPU
+bm25    Recall@5: 65%   Recall@10: 75%
+dense   Recall@5: 50%   Recall@10: 65%
+hybrid  Recall@5: 65%   Recall@10: 80%
+rerank  Recall@5: 70%   Recall@10: 85%
+dense_pg Recall@5: 50%   Recall@10: 65%

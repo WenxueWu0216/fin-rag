@@ -1,0 +1,18 @@
+# Why the two "false refusals" in results/answer_eval_v1.txt happened
+# commit: b5584c7  date: 2026-12-18T17:10:50Z  (retrieval re-run in the cloud container; gold texts from data/chunks.jsonl)
+
+1) "What was Waters' (WAT) earnings performance relative to estimates in Q4 2023?"  gold = 221_5
+   - Article 221 title: "Waters (WAT) Q4 Earnings Surpass Estimates, Sales Rise Y/Y", published 2023-02-15.
+   - Gold chunk 221_5 is the article's tail about Agilent, Arista Networks and Garmin; it never mentions Waters.
+     Waters is mentioned in 221_0..221_4 and 221_6.
+   - An article published in February 2023 reports Q4 2022, not Q4 2023; the generated question has the wrong period.
+   - The gold chunk is not in the rerank top 10 for this question.
+   => Label error. The corpus has no Waters Q4 2023 result, so refusing is the correct behavior.
+
+2) "What company's earnings report was expected to be discussed on a conference call the Tuesday following October 5, 2010?"  gold = 1781_4
+   - Article 1781 title: "3 Stocks to Watch as Earnings Season Kicks Off", published 2010-10-05.
+   - Gold chunk 1781_4 refers only to "the company" and "next Tuesday's conference call"; neither it nor the title names the company.
+   - The gold chunk is rerank rank 1 (see also results/ef_search_flip_analysis.txt: it only enters the pool by luck at ef_search=100).
+   => The question is not answerable from its gold chunk; refusing is defensible.
+
+Both questions should be fixed or removed when the eval set is revised.

@@ -1,0 +1,5 @@
+{"id": "u01", "question": "What was Tesla's total revenue in 2024?", "type": "unanswerable", "gold": [], "answer": null, "source": "v1_handwritten", "notes": "Dated after the corpus ends (2023-12-16): easy to refuse."}
+{"id": "u02", "question": "What is Alcoa's earnings guidance for fiscal year 2026?", "type": "unanswerable", "gold": [], "answer": null, "source": "v1_handwritten", "notes": "Dated after the corpus ends (2023-12-16): easy to refuse."}
+{"id": "u03", "question": "How much did Ford's EV unit lose in 2024?", "type": "unanswerable", "gold": [], "answer": null, "source": "v1_handwritten", "notes": "Dated after the corpus ends (2023-12-16): easy to refuse."}
+{"id": "u04", "question": "What was Bitcoin's price on January 1, 2025?", "type": "unanswerable", "gold": [], "answer": null, "source": "v1_handwritten", "notes": "Dated after the corpus ends (2023-12-16): easy to refuse."}
+{"id": "u05", "question": "Who became CEO of Starbucks in 2024?", "type": "unanswerable", "gold": [], "answer": null, "source": "v1_handwritten", "notes": "Dated after the corpus ends (2023-12-16): easy to refuse."}

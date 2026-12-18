@@ -1,0 +1,9 @@
+# command: python -m finpilot.eval.retrieval_q
+# commit: b5584c7  date: 2026-12-18 (exact time not shown)  host: local Mac
+# Transcribed from the user's terminal (screenshot); Hugging Face warning and progress bars omitted.
+# Independent reproduction of results/retrieval_recall_v1.txt on a second machine.
+bm25    Recall@5: 65%   Recall@10: 75%
+dense   Recall@5: 50%   Recall@10: 65%
+hybrid  Recall@5: 70%   Recall@10: 85%
+rerank  Recall@5: 75%   Recall@10: 90%
+dense_pg Recall@5: 50%   Recall@10: 65%

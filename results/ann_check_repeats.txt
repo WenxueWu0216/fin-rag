@@ -1,0 +1,8 @@
+# command: for each run, HNSW_EF_SEARCH={100,400} python -m finpilot.eval.ann_check (alternating, 3 runs each)
+# commit: db36ff6  date: 2026-12-17T22:23:59Z  host: 4 CPU cores, no GPU
+run 1 ef_search=100: ANN recall@10 vs exact: mean 97.6%, min 70% HNSW latency (incl. query encoding): 99.5 ms/query 
+run 1 ef_search=400: ANN recall@10 vs exact: mean 100.0%, min 100% HNSW latency (incl. query encoding): 151.9 ms/query 
+run 2 ef_search=100: ANN recall@10 vs exact: mean 97.6%, min 70% HNSW latency (incl. query encoding): 124.3 ms/query 
+run 2 ef_search=400: ANN recall@10 vs exact: mean 100.0%, min 100% HNSW latency (incl. query encoding): 158.7 ms/query 
+run 3 ef_search=100: ANN recall@10 vs exact: mean 97.6%, min 70% HNSW latency (incl. query encoding): 123.8 ms/query 
+run 3 ef_search=400: ANN recall@10 vs exact: mean 100.0%, min 100% HNSW latency (incl. query encoding): 164.0 ms/query 

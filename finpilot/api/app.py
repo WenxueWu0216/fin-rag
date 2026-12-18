@@ -4,7 +4,7 @@ import anthropic
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from finpilot.generation.rag import answer
+from finpilot.generation.rag import answer, client
 from finpilot.retrieval import bm25, dense, hybrid, rerank
 
 METHODS = {
@@ -53,6 +53,11 @@ def search(
 
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest):
+    # Without credentials the SDK raises a bare TypeError at request time, which
+    # would surface as an opaque 500; report the configuration problem instead.
+    # client.credentials covers an `ant auth login` profile or workload identity.
+    if not (client.api_key or client.auth_token or client.credentials):
+        raise HTTPException(status_code=503, detail="LLM not configured: run `ant auth login` or set ANTHROPIC_API_KEY")
     try:
         out = answer(req.question, k=req.k)
     except anthropic.APIError as e:

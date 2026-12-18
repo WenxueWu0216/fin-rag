@@ -1,0 +1,14 @@
+# command: HNSW_EF_SEARCH=100 python -m finpilot.eval.ann_check
+# commit: db36ff6  date: 2026-12-17T22:22:41Z  host: 4 CPU cores, no GPU
+questions: 25, hnsw.ef_search: 100
+ANN recall@10 vs exact: mean 97.6%, min 70%
+HNSW latency (incl. query encoding): 108.9 ms/query
+
+worst question: What was Bitcoin's price on January 1, 2025?
+exact score of rank 10: 0.647
+  missed by HNSW  1426_5  exact score 0.649
+  missed by HNSW  1844_0  exact score 0.66
+  missed by HNSW  1849_3  exact score 0.65
+  HNSW instead    1151_0  exact score 0.644
+  HNSW instead    506_1  exact score 0.645
+  HNSW instead    579_0  exact score 0.645

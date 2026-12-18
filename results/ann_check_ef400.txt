@@ -1,0 +1,5 @@
+# command: HNSW_EF_SEARCH=400 python -m finpilot.eval.ann_check
+# commit: db36ff6  date: 2026-12-17T22:22:52Z  host: 4 CPU cores, no GPU
+questions: 25, hnsw.ef_search: 400
+ANN recall@10 vs exact: mean 100.0%, min 100%
+HNSW latency (incl. query encoding): 163.3 ms/query

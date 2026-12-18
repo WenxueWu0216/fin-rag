@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env", override=True)
 
 # Paths
-DATA_DIR = ROOT / "data"
+# FINPILOT_DATA_DIR lets an experiment (e.g. the no-header ablation) use its own corpus
+DATA_DIR = Path(os.getenv("FINPILOT_DATA_DIR", ROOT / "data"))
 EVAL_DIR = ROOT / "evalsets"
 CHUNKS_PATH = DATA_DIR / "chunks.jsonl"
 EMB_PATH = DATA_DIR / "embeddings.npy"
