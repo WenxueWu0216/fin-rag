@@ -1,0 +1,14 @@
+# command: python -m finpilot.eval.rag
+# commit: b5584c7  date: 2026-12-18T16:46:58Z  host: local Mac
+# Transcribed from the terminal output of the run above (screenshot); the Hugging Face warning and model-loading progress bars are omitted.
+[FALSE REFUSAL] What company's earnings report was expected to be discussed on a conference call the Tuesday following October 5, 2010?
+   gold retrieved: True
+[FALSE REFUSAL] What was Waters' (WAT) earnings performance relative to estimates in Q4 2023?
+   gold retrieved: False
+
+Invalid citation rate: 0%
+Correct refusal rate:  100%
+False refusal rate:    10%
+Citation coverage:     100%
+Gold cited rate:       60%
+Faithfulness:          100%
