@@ -6,11 +6,22 @@ Put your questions in `evalsets/v2/human.jsonl`, one JSON object per line. Targe
 
 2,000 news articles dated 2009-10-07 to 2023-12-16. Articles are tagged with 6 tickers (1,475 are AA / Alcoa; also A / Agilent, AADR, AACG, AAL, AAAU), but many articles discuss other companies (earnings round-ups, option activity, Zacks screens). Only ask about things you have seen in the corpus.
 
+Articles per ticker tag and year (first chunk of each article). Note the gap: **no AA articles from 2015 to 2019**, which makes questions about Alcoa in those years good unanswerable candidates (still verify: other articles may mention Alcoa).
+
+| Ticker | Years (articles) |
+|---|---|
+| AA | 2009 (5), 2010 (77), 2011 (108), 2012 (238), 2013 (231), 2014 (100), 2020 (35), 2021 (167), 2022 (321), 2023 (193) |
+| A | 2022 (75), 2023 (293) |
+| AADR | 2010-2018 (1-15 per year), 2023 (1) |
+| AACG | 2018 (9), 2019 (14), 2020 (1), 2021 (14), 2022 (9), 2023 (2) |
+| AAL | 2023 (25) |
+| AAAU | 2023 (7) |
+
 ## Tools
 
 ```bash
 # find candidate articles (BM25 ranking)
-python -m finpilot.eval.find_chunks search "Alcoa aluminum price guidance" --ticker AA --year 2019
+python -m finpilot.eval.find_chunks search "Alcoa aluminum price guidance" --ticker AA --year 2021
 # read a whole article or one chunk
 python -m finpilot.eval.find_chunks article 1066
 python -m finpilot.eval.find_chunks show 1066_12

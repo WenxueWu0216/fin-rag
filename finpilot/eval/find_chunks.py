@@ -70,6 +70,8 @@ def main():
                 shown += 1
                 if shown == args.n:
                     break
+        if shown == 0:
+            print("no chunks match the --ticker/--year filters")
 
 
 if __name__ == "__main__":
