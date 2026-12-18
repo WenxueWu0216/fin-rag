@@ -53,7 +53,7 @@ Eval set: the 20 answerable questions in `evalsets/rag_questions.jsonl`, each la
 
 With 20 questions, **one question is 5 percentage points**. Differences of 5 points should be read as one question, not as a trend (see the ef_search section for a concrete example).
 
-Exact (numpy) dense search gives the same Recall@5/10 as pgvector HNSW on this set (50% / 65%, same file).
+Exact (numpy) dense search gives the same Recall@5/10 as pgvector HNSW on this set (50% / 65%, same file). The same eval run on a second machine (a local Mac, commit b5584c7) gives identical numbers: [`results/retrieval_recall_v1_local_mac.txt`](results/retrieval_recall_v1_local_mac.txt).
 
 **Sanity check on title queries.** `evalsets/queries.jsonl` uses 200 article titles as queries; any chunk of that article counts as a hit. Because every chunk's contextual header contains its article title verbatim, these queries are close to trivial and only confirm that the indexes work. Sources: `results/title_queries_{bm25,dense,hybrid,rerank}.txt`.
 
