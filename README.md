@@ -4,7 +4,7 @@ A RAG question-answering system over financial news that answers with verified c
 
 - **Corpus:** 2,000 news articles (9,520 chunks) from a subset of the [FNSPID](https://huggingface.co/datasets/Zihan1004/FNSPID) dataset, dated 2009-10-07 to 2023-12-16.
 - **Stack:** BM25 + `BAAI/bge-small-en-v1.5` embeddings in PostgreSQL/pgvector (HNSW), RRF fusion, `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker, Claude Haiku 4.5 for answers, FastAPI service.
-- **Every number in this README comes from a file in [`results/`](results/)**, which stores the raw output of each eval run together with the command, git commit and date. Numbers that have not been re-run are marked "not yet run".
+- **Every number in this README comes from a file in [`results/`](results/)**, which stores the raw output of each eval run together with the command, git commit and date. Numbers that have not been re-run would be marked "not yet run".
 
 ## Architecture
 
@@ -81,16 +81,22 @@ Headers raise rerank Recall@10 from 70% to 90% (4 of 20 questions); every method
 
 ### Answers
 
-Answer-level metrics come from `finpilot/eval/rag.py` (25 questions: 20 answerable, 5 unanswerable). Faithfulness is judged by the same model that writes the answers.
+Answer-level metrics come from `finpilot/eval/rag.py` (25 questions: 20 answerable, 5 unanswerable), one run with Claude Haiku 4.5 at temperature 0. Source: [`results/answer_eval_v1.txt`](results/answer_eval_v1.txt).
 
-| Metric | Value |
-|---|---|
-| Invalid citation rate | not yet run |
-| Correct refusal rate | not yet run |
-| False refusal rate | not yet run |
-| Faithfulness | not yet run |
+| Metric | Definition (denominator) | Value |
+|---|---|---|
+| Invalid citation rate | answers citing an ID that was not retrieved (all 25) | 0% (0/25) |
+| Correct refusal rate | unanswerable questions refused (5) | 100% (5/5) |
+| False refusal rate | answerable questions refused (20) | 10% (2/20) |
+| Citation coverage | answered questions with at least one citation (18) | 100% (18/18) |
+| Gold cited rate | answerable questions whose gold chunk is cited (20, refusals count as misses) | 60% (12/20) |
+| Faithfulness | answered questions judged fully supported by the excerpts (18) | 100% (18/18) |
 
-These need an Anthropic API key and have not been re-run on this version of the code.
+How to read these:
+- **Both false refusals are label problems, not model errors** ([`results/answer_eval_v1_false_refusals.txt`](results/answer_eval_v1_false_refusals.txt)). In the Waters question the gold chunk never mentions Waters, and the question asks about Q4 2023 while the article (published 2023-02-15) reports Q4 2022, so refusing is correct. The other question's gold chunk never names the company it asks about.
+- **Faithfulness is self-judged**: the judge is the same model (Haiku 4.5) that wrote the answers, so 100% is an upper bound, not an independent check.
+- **Gold cited rate is strict**: with one gold chunk per question, citing a neighboring chunk that contains the same fact counts as a miss.
+- **Refusals are easy here**: all 5 unanswerable questions are dated after the corpus ends.
 
 ### ANN trade-off: HNSW ef_search
 
@@ -170,7 +176,7 @@ Chunk IDs (`<article row>_<chunk number>`) depend on the exact row order of `dat
 - **Self-judged faithfulness, string-matched refusals.** The faithfulness judge is the same model that generates answers, and a refusal is detected by the substring "enough information".
 - **Corpus is a narrow subset of FNSPID.** 2,000 articles from a partial download; 1,475 of them are tagged with ticker AA (Alcoa), and only 6 tickers appear. Many articles discuss other companies, but coverage is far from the full dataset.
 - **Latency** comes from a 4-core CPU container, mostly single runs; it is not representative of production hardware.
-- **Not yet verified in this version:** all answer-level metrics (invalid citation rate, refusal rates, faithfulness). There are no automated tests yet.
+- **Answer metrics are a single run** on a local Mac (temperature 0, Haiku 4.5); variance across runs has not been measured. There are no automated tests yet.
 
 ## TODO
 
