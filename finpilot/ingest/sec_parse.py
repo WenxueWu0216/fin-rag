@@ -15,9 +15,13 @@ import random
 import re
 from collections import Counter
 
-from bs4 import BeautifulSoup
+import warnings
+
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from finpilot.config import SEC_DIR
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)  # inline XBRL is XHTML
 
 KEEP = {
     "10-K": {
@@ -37,7 +41,8 @@ KEEP = {
 }
 
 BLOCK_TAGS = ["p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table"]
-ITEM_RE = re.compile(r"^item\s*(\d{1,2}[a-c]?)\b\s*[.:\-\u2013\u2014]?\s*(.*)$", re.I)
+# "Items 1 and 2. Business and Properties" (COP) counts as Item 1
+ITEM_RE = re.compile(r"^items?\s*(\d{1,2}[a-c]?)(?:\s*(?:and|&)\s*\d{1,2}[a-c]?)?\b\s*[.:\-\u2013\u2014]?\s*(.*)$", re.I)
 PART_RE = re.compile(r"^part\s+(iv|i{1,3})\b", re.I)
 
 
@@ -79,28 +84,48 @@ def html_to_lines(html):
         el.append("\n")
     lines = [_clean(l) for l in soup.get_text("").split("\n")]
     lines = [l for l in lines if l]
-    # Running headers/footers and page numbers repeat on every page
-    counts = Counter(l for l in lines if len(l) < 80)
+    # Page furniture: page numbers, and running headers/footers that repeat on many pages
+    # ("Apple Inc. | 2021 Form 10-K | 5"). Other repeated lines are kept on purpose:
+    # table header rows ("$ in millions | 2021 | 2020") and subheadings repeat legitimately.
+    # A short plain line seen more than 20 times is a running header ("ConocoPhillips").
+    counts = Counter(_page_key(l) for l in lines if len(l) < 100)
     return [l for l in lines
-            if not (counts[l] > 5 and not ITEM_RE.match(l) and not PART_RE.match(l))
-            and not re.fullmatch(r"(page\s*)?\d{1,3}|table of contents", l, re.I)]
+            if not PAGE_NUM_RE.fullmatch(l)
+            and not (len(l) < 100 and counts[_page_key(l)] > 5 and FURNITURE_RE.search(l))
+            and not (len(l) < 60 and counts[_page_key(l)] > 20 and " | " not in l and l[-1] not in ".:")]
+
+
+PAGE_NUM_RE = re.compile(r"(page\s*)?(\d{1,3}|[ivx]{1,5})|table of contents", re.I)
+FURNITURE_RE = re.compile(r"form\s*10-[kq]|^\d{4}\s+10-[kq]$|table of contents|index to |and subsidiaries$", re.I)
+
+
+def _page_key(line):
+    return re.sub(r"\d+", "#", line.lower())
 
 
 def split_sections(lines, form):
     """Return {section key: [lines]}. A key's longest span wins, which skips the table of contents."""
-    heads, part = [], None
+    heads, part, last_num = [], None, 0
     for i, l in enumerate(lines):
         if len(l) > 150:
             continue
         m = PART_RE.match(l)
         if m:
-            part = m.group(1).upper()
-            heads.append((i, None))
+            if m.group(1).upper() != part:
+                part = m.group(1).upper()
+                heads.append((i, None))
+            last_num = 0
             continue
         m = ITEM_RE.match(l)
         if m:
-            item = m.group(1).upper()
-            heads.append((i, f"{part}-{item}" if form == "10-Q" else item))
+            num = int(re.match(r"\d+", m.group(1)).group())
+            if form == "10-Q" and num < last_num:
+                # item numbers restart without a "Part" line (COP 10-Q body): next part
+                part = "II" if part == "I" else "I"
+            last_num = num
+            key = f"{part}-{m.group(1).upper()}" if form == "10-Q" else m.group(1).upper()
+            if not heads or heads[-1][1] != key:  # running page headers repeat the current item
+                heads.append((i, key))
     best = {}
     for (start, key), (end, _) in zip(heads, heads[1:] + [(len(lines), None)]):
         if key in KEEP[form] and end - start > len(best.get(key, [])):
@@ -111,15 +136,34 @@ def split_sections(lines, form):
 def parse_filing(meta):
     html = (SEC_DIR / meta["path"]).read_bytes()
     sections = split_sections(html_to_lines(html), meta["form"])
-    out = []
+    out, short = [], []
     for key, name in KEEP[meta["form"]].items():  # fixed order keeps chunk numbering stable
-        if key in sections:
-            body = sections[key][1:]  # drop the heading line itself
-            if body and len(body[0]) < 120 and not body[0].endswith("."):
-                body = body[1:]  # heading title split onto its own line, e.g. "RISK FACTORS"
-            text = "\n".join(body)
-            if len(text.split()) >= 20:
-                out.append({"key": key, "section": name, "text": text})
+        if key not in sections:
+            continue
+        head, body = sections[key][0], sections[key][1:]
+        if body and not ITEM_RE.match(head).group(2) and len(body[0]) < 120:
+            head, body = head + " " + body[0], body[1:]  # title on its own line: "Item 1A." / "Risk Factors"
+        if key == "1C" and "cyber" not in head.lower():
+            continue  # before FY2023 some filers (CAT) used 1C for executive officers
+        while body and len(body[-1]) < 40 and (PART_RE.match(body[-1]) or ITEM_RE.match(body[-1])):
+            body = body[:-1]  # running page header left at the end of the span
+        text = "\n".join(_join_broken_lines(body))
+        if len(text.split()) >= 20:
+            out.append({"key": key, "section": name, "text": text})
+        else:
+            short.append(key)  # usually a one-line cross-reference ("see MD&A") or "None"
+    return out, short
+
+
+def _join_broken_lines(lines):
+    """Rejoin sentences that the HTML split across lines (COP puts each visual line in its own div)."""
+    out = []
+    for l in lines:
+        if (out and l[0].islower() and " | " not in l and " | " not in out[-1]
+                and not out[-1].endswith((".", ":", ";", "!", "?"))):
+            out[-1] += " " + l
+        else:
+            out.append(l)
     return out
 
 
@@ -136,16 +180,18 @@ def main():
     for f in filings:
         path = out_dir / f"{f['accession']}.json"
         if not path.exists():
-            path.write_text(json.dumps({**f, "sections": parse_filing(f)}))
+            sections, short = parse_filing(f)
+            path.write_text(json.dumps({**f, "sections": sections, "short": short}))
         doc = json.loads(path.read_text())
         found = [s["key"] for s in doc["sections"]]
-        missing = [k for k in KEEP[f["form"]] if k not in found and k != "1C"]
-        stats.append((f["ticker"], f["form"], f["period"], len(found), missing,
+        missing = [k for k in KEEP[f["form"]] if k not in found + doc["short"] and k != "1C"]
+        stats.append((f["ticker"], f["form"], f["period"], found, doc["short"], missing,
                       sum(len(s["text"].split()) for s in doc["sections"])))
 
-    for ticker, form, period, n, missing, words in stats:
-        flag = f"  missing {missing}" if missing else ""
-        print(f"{ticker:6s} {form} {period}  sections {n}  words {words:6d}{flag}")
+    print("ticker form period      words   kept sections / short (<20 words) / heading not found")
+    for ticker, form, period, found, short, missing, words in stats:
+        print(f"{ticker:6s} {form} {period} {words:6d}  {','.join(found):24s} "
+              f"short:{','.join(short) or '-':10s} missing:{','.join(missing) or '-'}")
 
     if args.samples:
         rng = random.Random(args.seed)

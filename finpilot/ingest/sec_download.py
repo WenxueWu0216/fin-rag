@@ -114,10 +114,17 @@ def main():
         counts = {form: sum(f["form"] == form for f in filings) for form in FORMS}
         print(f"{ticker:6s} {counts}")
 
-    with open(SEC_DIR / "filings.jsonl", "w") as out:
+    # keep rows of tickers not downloaded in this run, so --tickers never drops other companies
+    index = SEC_DIR / "filings.jsonl"
+    if index.exists():
+        done = set(args.tickers)
+        rows = [r for r in map(json.loads, index.read_text().splitlines()) if r["ticker"] not in done] + rows
+        order = {t: i for i, t in enumerate(COMPANIES)}
+        rows.sort(key=lambda r: (order.get(r["ticker"], len(order)), r["period"]))
+    with open(index, "w") as out:
         for r in rows:
             out.write(json.dumps(r) + "\n")
-    print(f"{len(rows)} filings indexed in {SEC_DIR / 'filings.jsonl'}")
+    print(f"{len(rows)} filings indexed in {index}")
 
 
 if __name__ == "__main__":
