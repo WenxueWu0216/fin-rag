@@ -18,6 +18,13 @@ EVAL_DIR = ROOT / "evalsets"
 CHUNKS_PATH = DATA_DIR / "chunks.jsonl"
 EMB_PATH = DATA_DIR / "embeddings.npy"
 
+# SEC filings live next to the news files, so news chunks.jsonl / embeddings.npy stay unchanged
+SEC_DIR = DATA_DIR / "sec"
+SEC_CHUNKS_PATH = DATA_DIR / "sec_chunks.jsonl"
+SEC_EMB_PATH = DATA_DIR / "sec_embeddings.npy"
+# EDGAR rejects requests without a contact; set e.g. SEC_USER_AGENT="FinPilot research you@example.com" in .env
+SEC_USER_AGENT = os.getenv("SEC_USER_AGENT")
+
 # Models
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 EMBED_DIM = 384  # must match the vector(...) column in db/init.sql

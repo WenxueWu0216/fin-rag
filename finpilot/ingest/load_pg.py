@@ -4,14 +4,13 @@ Idempotent: re-running upserts rows by chunk_id instead of duplicating them.
 Run from the repo root: python -m finpilot.ingest.load_pg
 """
 
-import json
 from datetime import date
 
-import numpy as np
 import psycopg
 from pgvector.psycopg import register_vector
 
-from finpilot.config import CHUNKS_PATH, DATABASE_URL, EMB_PATH, EMBED_DIM
+from finpilot.config import DATABASE_URL, EMBED_DIM
+from finpilot.corpus import load_chunks, load_embeddings
 
 BATCH_SIZE = 500
 
@@ -33,7 +32,7 @@ ON CONFLICT (chunk_id) DO UPDATE SET
 
 
 def parse_date(raw):
-    """FNSPID dates look like '2013-10-08 23:00:00 UTC'; keep only the date part."""
+    """FNSPID dates look like '2013-10-08 23:00:00 UTC', SEC filing dates '2023-02-23'."""
     if not raw:
         return None
     return date.fromisoformat(str(raw)[:10])
@@ -42,12 +41,12 @@ def parse_date(raw):
 def to_row(chunk, vec):
     return (
         chunk["chunk_id"],
-        chunk["chunk_id"].split("_")[0],  # "905_0" -> article "905"
-        "news",
+        chunk["doc_id"],  # "905_0" -> "905", "sec_<accession>_3" -> "sec_<accession>"
+        chunk["source"],
         chunk["ticker"],
         parse_date(chunk.get("date")),
         chunk["title"],
-        None,  # section is only used for SEC filings
+        chunk["section"],  # None for news
         chunk["text"],
         chunk["index_text"],
         vec,
@@ -55,8 +54,8 @@ def to_row(chunk, vec):
 
 
 def main():
-    chunks = [json.loads(line) for line in open(CHUNKS_PATH)]
-    emb = np.load(EMB_PATH)
+    chunks = load_chunks()
+    emb = load_embeddings()
 
     # Row i of embeddings.npy must belong to line i of chunks.jsonl
     if len(chunks) != len(emb):

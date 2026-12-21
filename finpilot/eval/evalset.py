@@ -22,6 +22,8 @@ import re
 import sys
 from pathlib import Path
 
+from finpilot.corpus import doc_id
+
 TYPES = ("single_fact", "multi_doc", "unanswerable")
 STOP = set(
     "the a an of in on for to and or was were is are what which who how did does do by with "
@@ -112,7 +114,7 @@ def validate(rows, chunks):
                 errors.append(f"{rid}: multi_doc needs >= 2 gold groups")
             # Each group must be satisfiable only from its own article(s): groups that share
             # an article do not force the retriever to find a second document.
-            articles = [{c.split("_")[0] for c in g} for g in gold]
+            articles = [{doc_id(c) for c in g} for g in gold]
             for a in range(len(articles)):
                 for b in range(a + 1, len(articles)):
                     if articles[a] & articles[b]:
@@ -125,11 +127,11 @@ def validate(rows, chunks):
 
 
 if __name__ == "__main__":
-    from finpilot.config import CHUNKS_PATH
+    from finpilot.corpus import load_chunks
 
     target = sys.argv[1] if len(sys.argv) > 1 else "evalsets/v2"
     rows = load(target)
-    chunks = {c["chunk_id"]: c for c in map(json.loads, open(CHUNKS_PATH))}
+    chunks = {c["chunk_id"]: c for c in load_chunks()}
     errors, warnings = validate(rows, chunks)
     counts = {t: sum(r.get("type") == t for r in rows) for t in TYPES}
     print(f"{len(rows)} questions: {counts}")
