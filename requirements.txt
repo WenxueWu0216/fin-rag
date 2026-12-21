@@ -10,3 +10,6 @@ fastapi
 uvicorn
 psycopg[binary]
 pgvector
+requests
+beautifulsoup4
+lxml
