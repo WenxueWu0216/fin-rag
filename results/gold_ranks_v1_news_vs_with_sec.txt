@@ -1,0 +1,52 @@
+# Gold-chunk rank per v1 question: news-only corpus vs news + SEC corpus
+# commit: 867c469  date: 2026-12-22T03:17:09Z  host: 4 CPU cores, no GPU; per-source HNSW indexes, ef_search=100
+
+## news only
+# command: FINPILOT_DATA_DIR=<dir with only data/chunks.jsonl and data/embeddings.npy> python -m finpilot.eval.gold_ranks --source news
+rank of the gold chunk ('-' = not in the list)
+q        bm25    dense dense_pg   hybrid   rerank  question
+1           2       11       11        6       10  What percentage reduction in carbon emissions does Alcoa Corporation's
+2           2        1        1        2        2  What percentage of Celsius Holdings Inc (CELH) average daily trading v
+3           -        -        -        -        -  Which companies were included in the earnings preview published on Jun
+4           1        5        5        2        1  What were GoDaddy's Q1 2023 total revenues, and did they exceed the Za
+5          38       27       27       14        6  What were Expedia's Q4 2022 earnings and revenues relative to estimate
+6          15        -       50        5        1  What company's earnings report was expected to be discussed on a confe
+7           4       10       10        5        6  What acquisition or business enhancement did Carrier (CARR) make to it
+8           1        1        1        1        1  What were National Presto Industries' net sales in the second quarter 
+9           1        1        1        1        1  What specific Hamamatsu slide scanner system will be integrated with A
+10          1        1        1        1        1  What is the size of Hudson's carbonatite complex in Greenland as of Ju
+11         12        8        8        8        2  What is the launch date of the iShares MSCI USA SmallCap Multifactor E
+12         10        4        4        1        5  What is the Zacks Earnings ESP (Expected Surprise Prediction) designed
+13          2        5        5        2        2  What was Expedia Group's expected EPS growth rate for the three-to-fiv
+14          3       10       10        2        4  What percentage of the world's gold does India consume according to th
+15          6       21       21        2        1  What five stocks were mentioned as being watched on January 10, 2013, 
+16         22       24       24       23       16  What was Waters' (WAT) earnings performance relative to estimates in Q
+17          1        -        -        7        2  What was Alcoa's (AA) P/E ratio as of March 15, 2022?
+18          2        2        2        2        2  What new family of i.MX application processors did NXP Semiconductors 
+19          1        1        1        1        1  What reason does the excerpt give for China's loss of control of its m
+20          1        3        3        1        1  What was Vale's net income in the third quarter of 2012?
+
+## news + SEC
+# command: python -m finpilot.eval.gold_ranks
+rank of the gold chunk ('-' = not in the list)
+q        bm25    dense dense_pg   hybrid   rerank  question
+1           3       12       12        7       10  What percentage reduction in carbon emissions does Alcoa Corporation's
+2           2        1        1        2        2  What percentage of Celsius Holdings Inc (CELH) average daily trading v
+3           -        -        -        -        -  Which companies were included in the earnings preview published on Jun
+4           1        5        5        2        1  What were GoDaddy's Q1 2023 total revenues, and did they exceed the Za
+5          29       37       27        9        6  What were Expedia's Q4 2022 earnings and revenues relative to estimate
+6           9        -       50        4        1  What company's earnings report was expected to be discussed on a confe
+7           5       10       10        6        6  What acquisition or business enhancement did Carrier (CARR) make to it
+8           1        1        1        1        1  What were National Presto Industries' net sales in the second quarter 
+9           1        1        1        1        1  What specific Hamamatsu slide scanner system will be integrated with A
+10          1        1        1        1        1  What is the size of Hudson's carbonatite complex in Greenland as of Ju
+11         12        8        8        8        2  What is the launch date of the iShares MSCI USA SmallCap Multifactor E
+12         11        4        4        3        5  What is the Zacks Earnings ESP (Expected Surprise Prediction) designed
+13          2        5        5        2        2  What was Expedia Group's expected EPS growth rate for the three-to-fiv
+14          1       10       10        2        4  What percentage of the world's gold does India consume according to th
+15          2       21       21        2        1  What five stocks were mentioned as being watched on January 10, 2013, 
+16         21       26       25       23       16  What was Waters' (WAT) earnings performance relative to estimates in Q
+17          1        -        -        4        2  What was Alcoa's (AA) P/E ratio as of March 15, 2022?
+18          2        2        2        2        2  What new family of i.MX application processors did NXP Semiconductors 
+19          1        1        1        1        1  What reason does the excerpt give for China's loss of control of its m
+20          1        3        3        1        1  What was Vale's net income in the third quarter of 2012?

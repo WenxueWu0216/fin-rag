@@ -1,0 +1,44 @@
+# command: python -m finpilot.ingest.corpus_stats
+# commit: 867c469  date: 2026-12-22T03:18:45Z
+chunks: 27679
+  news    9520 chunks   2000 documents
+  sec    18159 chunks    193 documents
+
+ticker  news    sec  total
+AA      7168   1150   8318
+A       1936   1149   3085
+GS         0   2826   2826
+AAL       94   1951   2045
+KO         0   1323   1323
+CAT        0   1275   1275
+COP        0   1205   1205
+PLD        0    959    959
+WMT        0    934    934
+NEE        0    916    916
+JNJ        0    887    887
+MSFT       0    872    872
+GOOGL      0    816    816
+AMZN       0    733    733
+V          0    732    732
+AAPL       0    431    431
+AADR     166      0    166
+AACG     112      0    112
+AAAU      44      0     44
+
+SEC chunks per section
+    8201  Part I Item 2. Management's Discussion and Analysis
+    3524  Item 7. Management's Discussion and Analysis
+    2467  Item 1A. Risk Factors
+    2054  Item 1. Business
+    1197  Part II Item 1A. Risk Factors
+     196  Part I Item 3. Quantitative and Qualitative Disclosures About Market Risk
+     196  Part II Item 1. Legal Proceedings
+     182  Item 7A. Quantitative and Qualitative Disclosures About Market Risk
+      86  Item 3. Legal Proceedings
+      56  Item 1C. Cybersecurity
+
+Postgres chunks table: {'news': 9520, 'sec': 18159}
+
+# command: python -m finpilot.ingest.build_sec_corpus
+words kept 2,695,373 of 3,809,745 (70.7%) after dropping repeated paragraphs
+18159 SEC chunks -> /home/user/fin-rag/data/sec_chunks.jsonl
