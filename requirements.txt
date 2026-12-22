@@ -13,3 +13,4 @@ pgvector
 requests
 beautifulsoup4
 lxml
+pytest
