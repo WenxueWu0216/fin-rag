@@ -1,0 +1,31 @@
+# command: python -m finpilot.ingest.build_hnsw --layout single --m 16 --ef-construction 64 && HNSW_PER_SOURCE=0 python -m finpilot.eval.ann_check 
+# corpus: 9,520 news + 18,159 SEC chunks; hnsw.ef_search=100
+# commit: bdd8b44  date: 2026-12-22T03:08:49Z  host: 4 CPU cores, no GPU
+# build:    6.6s  CREATE INDEX chunks_embedding_hnsw ON chunks USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)
+questions: 25, hnsw.ef_search: 100, per-source search: False
+ANN recall@10 vs exact: mean 71.2%, min 0%
+near-tie recall@10 (score >= exact rank-10 score - 0.01): mean 77.6%, min 0%
+HNSW latency (incl. query encoding): 102.8 ms/query
+
+worst question: What percentage of Celsius Holdings Inc (CELH) average daily trading volume over the past month did the option volume represent on April 16, 2023?
+exact score of rank 10: 0.724
+  missed by HNSW  1033_0  exact score 0.724
+  missed by HNSW  392_0  exact score 0.726
+  missed by HNSW  392_1  exact score 0.741
+  missed by HNSW  431_0  exact score 0.724
+  missed by HNSW  498_0  exact score 0.779
+  missed by HNSW  498_1  exact score 0.824
+  missed by HNSW  568_0  exact score 0.739
+  missed by HNSW  583_0  exact score 0.725
+  missed by HNSW  615_0  exact score 0.73
+  missed by HNSW  628_1  exact score 0.732
+  HNSW instead    sec_0000753308-22-000055_37  exact score below top-30
+  HNSW instead    sec_0000753308-22-000081_41  exact score below top-30
+  HNSW instead    sec_0000753308-23-000019_146  exact score below top-30
+  HNSW instead    sec_0000753308-23-000033_35  exact score below top-30
+  HNSW instead    sec_0000886982-23-000011_130  exact score below top-30
+  HNSW instead    sec_0001193125-21-235309_38  exact score below top-30
+  HNSW instead    sec_0001193125-22-134459_108  exact score below top-30
+  HNSW instead    sec_0001193125-22-134459_113  exact score below top-30
+  HNSW instead    sec_0001193125-22-211433_129  exact score below top-30
+  HNSW instead    sec_0001193125-22-211433_135  exact score below top-30

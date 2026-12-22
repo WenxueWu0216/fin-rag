@@ -1,0 +1,13 @@
+# command: python -m finpilot.ingest.build_hnsw --layout single --m 16 --ef-construction 64 && HNSW_PER_SOURCE=0 python -m finpilot.eval.ann_check --queries evalsets/ann_queries_sec.txt
+# corpus: 9,520 news + 18,159 SEC chunks; hnsw.ef_search=100
+# commit: bdd8b44  date: 2026-12-22T03:08:58Z  host: 4 CPU cores, no GPU
+# build:    6.6s  CREATE INDEX chunks_embedding_hnsw ON chunks USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)
+questions: 25, hnsw.ef_search: 100, per-source search: False
+ANN recall@10 vs exact: mean 99.6%, min 90%
+near-tie recall@10 (score >= exact rank-10 score - 0.01): mean 100.0%, min 100%
+HNSW latency (incl. query encoding): 85.8 ms/query
+
+worst question: What capital expenditures did ConocoPhillips plan for 2023?
+exact score of rank 10: 0.81
+  missed by HNSW  sec_0001163165-23-000023_43  exact score 0.82
+  HNSW instead    sec_0001163165-22-000013_51  exact score 0.809

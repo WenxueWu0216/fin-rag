@@ -1,0 +1,8 @@
+# command:  python -m finpilot.eval.retrieval_q   (corpus: 9,520 news + 18,159 SEC chunks, no filters)
+# commit: 1d3765c  date: 2026-12-22T03:02:15Z  host: 4 CPU cores, no GPU
+# HNSW layout: one index over all rows, extended by load_pg inserts (superseded by per-source indexes)
+bm25    Recall@5: 70%   Recall@10: 75%
+dense   Recall@5: 50%   Recall@10: 65%
+hybrid  Recall@5: 70%   Recall@10: 85%
+rerank  Recall@5: 75%   Recall@10: 90%
+dense_pg Recall@5: 25%   Recall@10: 30%

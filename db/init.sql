@@ -15,9 +15,12 @@ CREATE TABLE IF NOT EXISTS chunks (
     embedding  vector(384) NOT NULL            -- dimension must match EMBED_DIM in config.py
 );
 
--- Approximate nearest-neighbor index; queries must use the cosine operator (<=>)
-CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw
-    ON chunks USING hnsw (embedding vector_cosine_ops);
+-- Approximate nearest-neighbor indexes, one per source; queries must use the cosine
+-- operator (<=>) and "source = ..." (see retrieval/dense_pg.py and ingest/build_hnsw.py)
+CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw_news
+    ON chunks USING hnsw (embedding vector_cosine_ops) WHERE source = 'news';
+CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw_sec
+    ON chunks USING hnsw (embedding vector_cosine_ops) WHERE source = 'sec';
 
 -- Metadata filtering by ticker and date
 CREATE INDEX IF NOT EXISTS chunks_ticker_date

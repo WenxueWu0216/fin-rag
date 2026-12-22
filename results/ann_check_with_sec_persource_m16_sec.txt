@@ -1,0 +1,9 @@
+# command: python -m finpilot.ingest.build_hnsw --layout per-source --m 16 --ef-construction 64 && HNSW_PER_SOURCE=1 python -m finpilot.eval.ann_check --queries evalsets/ann_queries_sec.txt
+# corpus: 9,520 news + 18,159 SEC chunks; hnsw.ef_search=100
+# commit: bdd8b44  date: 2026-12-22T03:10:20Z  host: 4 CPU cores, no GPU
+# build:    2.1s  CREATE INDEX chunks_embedding_hnsw_news ON chunks USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64) WHERE source = 'news'
+# build:    2.8s  CREATE INDEX chunks_embedding_hnsw_sec ON chunks USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64) WHERE source = 'sec'
+questions: 25, hnsw.ef_search: 100, per-source search: True
+ANN recall@10 vs exact: mean 100.0%, min 100%
+near-tie recall@10 (score >= exact rank-10 score - 0.01): mean 100.0%, min 100%
+HNSW latency (incl. query encoding): 106.6 ms/query
