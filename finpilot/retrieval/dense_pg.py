@@ -6,6 +6,12 @@ Filters and HNSW: the index returns its ef_search nearest candidates and the WHE
 is applied afterwards, so a filter can leave fewer than k rows (measured: ticker='AA' with
 k=50 returned 7 rows). hnsw.iterative_scan makes pgvector keep scanning until k rows
 match; if it still comes up short, the query is rerun as an exact scan.
+
+Sources and HNSW: news and SEC embeddings form two clusters, and one HNSW graph over both
+often never reached the news region from an SEC entry point (top-10 overlap with exact
+search fell from 97.6% to 56.8% when SEC chunks were added). With one partial index per
+source (finpilot/ingest/build_hnsw.py), an unfiltered query searches each source and
+merges the lists by score. Set HNSW_PER_SOURCE=0 to send a single query instead.
 """
 
 import os
@@ -22,6 +28,8 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 # (hybrid search requests a pool of 50). Higher values trade speed for recall.
 # Override with the HNSW_EF_SEARCH env var to experiment.
 EF_SEARCH = int(os.getenv("HNSW_EF_SEARCH", "100"))
+PER_SOURCE = os.getenv("HNSW_PER_SOURCE", "1") == "1"
+SOURCES = ("news", "sec")
 
 model = SentenceTransformer(EMBED_MODEL)
 
@@ -55,12 +63,23 @@ def search(query, k=5, **filters):
     if k > EF_SEARCH:
         raise ValueError(f"k={k} exceeds hnsw.ef_search={EF_SEARCH}")
     filters = {key: v for key, v in filters.items() if v is not None}
+    q = model.encode(QUERY_PREFIX + query, normalize_embeddings=True)
+    if PER_SOURCE and "source" not in filters:
+        # "source = ..." in the WHERE clause lets the planner use that source's partial index
+        rows = [r for s in SOURCES for r in _search(q, k, {**filters, "source": s})]
+        rows = sorted(rows, key=lambda r: -r[1])[:k]
+    else:
+        rows = _search(q, k, filters)
+    return [(cid, round(float(score), 3), ticker, title) for cid, score, ticker, title in rows]
+
+
+def _search(q, k, filters):
     where = "WHERE " + " AND ".join(FILTER_SQL[key] for key in filters) if filters else ""
-    params = {"q": model.encode(QUERY_PREFIX + query, normalize_embeddings=True), "k": k, **filters}
+    params = {"q": q, "k": k, **filters}
     rows = conn.execute(SEARCH_SQL.format(where=where, exact=""), params).fetchall()
     if filters and len(rows) < k:
         rows = conn.execute(SEARCH_SQL.format(where=where, exact=" + 0"), params).fetchall()
-    return [(cid, round(float(score), 3), ticker, title) for cid, score, ticker, title in rows]
+    return rows
 
 
 if __name__ == "__main__":
